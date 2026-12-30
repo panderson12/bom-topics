@@ -240,7 +240,7 @@ function bomt_heading_sections( $head ) {
 	return $sections;
 }
 
-/** Published posts in the outline whose titles contain the words searched for. */
+/** Published posts whose titles contain the words searched for, with the topic headings that hold them (none for a post in no topic). */
 function bomt_search( $q ) {
 	$q = trim( wp_strip_all_tags( (string) $q ) );
 	if ( strlen( $q ) < 2 ) {
@@ -260,17 +260,14 @@ function bomt_search( $q ) {
 	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' AND post_title LIKE %s ORDER BY post_date DESC LIMIT 400", $like ) );
 	$out  = array();
 	foreach ( $ids as $id ) {
-		$id = (int) $id;
-		if ( empty( $struct['where'][ $id ] ) ) {
-			continue;
-		}
+		$id  = (int) $id;
 		$row = bomt_post_rows( array( $id ) );
 		if ( ! $row ) {
 			continue;
 		}
 		$row      = $row[0];
 		$row['w'] = array();
-		foreach ( $struct['where'][ $id ] as $key ) {
+		foreach ( ( isset( $struct['where'][ $id ] ) ? $struct['where'][ $id ] : array() ) as $key ) {
 			$row['w'][] = array( 'k' => $key, 'n' => $heads[ $key ] );
 		}
 		$out[] = $row;

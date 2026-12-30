@@ -1,5 +1,5 @@
 === Topic Browser ===
-Version: 0.2.0
+Version: 0.2.1
 
 A Topics page for the blog, built on its categories. Six top categories
 (Doctrine, Attributes of Christ, Personal worship, Church organization,

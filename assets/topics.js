@@ -103,7 +103,7 @@
 					b.setAttribute('data-k', x.k);
 					w.appendChild(b);
 				});
-				li.querySelector('.bomt-post').appendChild(w);
+				if ((p.w || []).length) { li.querySelector('.bomt-post').appendChild(w); }
 				ol.appendChild(li);
 			});
 			results.appendChild(ol);

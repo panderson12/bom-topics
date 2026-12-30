@@ -20,9 +20,11 @@ function bomt_admin_page() {
 	if ( isset( $_POST['bomt_outline_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['bomt_outline_nonce'] ) ), 'bomt_outline' ) ) {
 		if ( ! empty( $_POST['bomt_reset'] ) ) {
 			delete_option( 'bomt_outline' );
+			delete_option( 'bomt_outline_version' );
 			echo '<div class="notice notice-success"><p>The outline is back to the one that came with the plugin.</p></div>';
 		} elseif ( isset( $_POST['bomt_outline'] ) ) {
 			update_option( 'bomt_outline', sanitize_textarea_field( wp_unslash( $_POST['bomt_outline'] ) ), false );
+			update_option( 'bomt_outline_version', BOMT_VERSION, false );
 			echo '<div class="notice notice-success"><p>Outline saved. The Topics page shows it now.</p></div>';
 		}
 		bomt_clear_cache();
@@ -36,6 +38,9 @@ function bomt_admin_page() {
 
 	echo '<h2>Outline</h2>';
 	echo '<p>' . ( $saved ? 'You are using your own saved outline.' : 'You are using the outline that came with the plugin.' ) . ' The notes at the top of the outline explain each kind of line.</p>';
+	if ( $saved && get_option( 'bomt_outline_version', '' ) !== BOMT_VERSION && bomt_norm( bomt_outline_text() ) !== bomt_norm( bomt_default_outline_text() ) ) {
+		echo '<div class="notice notice-warning inline"><p>This version of the plugin comes with a changed outline, but the Topics page shows your saved one. To use the new outline, click "Go back to the plugin\'s outline" below; then make your own changes again if you had any.</p></div>';
+	}
 	echo '<form method="post">';
 	wp_nonce_field( 'bomt_outline', 'bomt_outline_nonce' );
 	printf( '<textarea name="bomt_outline" rows="28" class="large-text code" spellcheck="false">%s</textarea>', esc_textarea( bomt_outline_text() ) );
@@ -84,7 +89,7 @@ function bomt_admin_page() {
 		}
 	}
 	if ( $left ) {
-		printf( '<p><strong>Categories not in the outline</strong>, so their posts show only if another category places them: %s</p>', esc_html( implode( '; ', $left ) ) );
+		printf( '<p><strong>Categories not in the outline</strong>, so their posts show only if another category places them (they are still found by title search): %s</p>', esc_html( implode( '; ', $left ) ) );
 	}
 
 	global $wpdb;

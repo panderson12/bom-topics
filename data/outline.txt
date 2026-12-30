@@ -7,17 +7,18 @@
 // A line starting with = right under a top category, group, heading or subtopic is its description, shown to readers. Leave it out to show none.
 
 # Doctrine
-## Nature of God
-Being of God: God - Creator; God - Eternal; God - Foreknowledge; Godhead; Knowing God
+## God
+Nature of God: God - Creator; God - Eternal; God - Foreknowledge; Godhead; Knowing God
 Attributes of God: God - Love; God - Omnipotence; God - Omniscience
-Jesus Christ: Jesus Christ; Names and Titles of Jesus Christ; Names
+Jesus Christ: Jesus Christ; Names and Titles of Jesus Christ
 The Holy Ghost: Holy Ghost; Gifts
 Divine actions: Miracles; Signs; Angels
 ## Plan of Salvation
 Agency and opposition: Agency; Adversity; Trials; Satan; Devil; Temptations
 The Atonement of Jesus Christ: Atonement of Jesus Christ; Grace; Mercy; Justice; Crucifixion; Healing
 Premortal and mortal life: Premortal Life; Foreordination; Fall of Adam and Eve; Natural Man; Probation; Mortality; Death
-Eternal outcomes: Plan of Salvation; Spirit World; Resurrection; Translation; Final Judgment; Law of Restoration; Law of the Harvest; Exaltation; Sanctification; Perfection; Divine Nature; The Celestial Life
+Divine nature and identity: Divine Nature; Names
+Eternal outcomes: Plan of Salvation; Spirit World; Resurrection; Translation; Final Judgment; Law of Restoration; Law of the Harvest; Exaltation; Sanctification; Perfection; The Celestial Life
 ## The Gospel of Jesus Christ
 Faith: Faith; Trust; Confidence
 Repentance: Repentance; Sin; Guilt; Forgiveness
@@ -78,7 +79,6 @@ Family: Family; Home
 Marriage: Marriage
 Parenting: Parenting; Children
 Family history: Family History
-Women: Women
 Relationships: Relationships; Friendship; Civility; Collaboration
 Communication: Communication; Listening
 

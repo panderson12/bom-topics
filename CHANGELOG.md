@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-30)
+- Outline: the Nature of God group is now God, and its Being of God heading is now Nature of God. Names moves from Jesus Christ to a new heading, Divine nature and identity, with Divine Nature, in Plan of Salvation. Women leaves the outline until there is a people page.
+- Title search now finds every published post, including posts in no topic; those show without topic links.
+- Tools > Topic browser warns when a saved outline hides a changed outline that came with a new version.
+
 ## 0.2.0 (2026-12-30)
 - New Topics page built on the blog's categories, in the format of the December 30 review page: six top categories, groups and headings with post counts and bars; a heading opens to its posts by category, newest first, with summaries where there are; Opposites set apart in Attributes of Christ; title search that jumps to a post's topics.
 - The outline ships with the plugin and can be edited under Tools > Topic browser, with optional descriptions at every level and subtopics that can take posts from other categories (Delegation under Leadership is written in, turned off).
