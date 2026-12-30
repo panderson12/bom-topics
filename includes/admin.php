@@ -89,7 +89,7 @@ function bomt_admin_page() {
 		}
 	}
 	if ( $left ) {
-		printf( '<p><strong>Categories not in the outline</strong>, so their posts show only if another category places them (they are still found by title search): %s</p>', esc_html( implode( '; ', $left ) ) );
+		printf( '<p><strong>Categories not in the outline</strong>, so their posts show only if another category places them: %s</p>', esc_html( implode( '; ', $left ) ) );
 	}
 
 	global $wpdb;

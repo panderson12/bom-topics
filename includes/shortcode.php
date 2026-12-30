@@ -32,7 +32,8 @@ function bomt_render_browser( $atts ) {
 		$tmax = max( $tmax, (int) $top['n'] );
 	}
 
-	$h  = sprintf( '<div class="bomt" data-heading="%s" data-search="%s">', esc_url( rest_url( 'bom-topics/v2/heading' ) ), esc_url( rest_url( 'bom-topics/v2/search' ) ) );
+	$index = bomt_topic_index( $struct );
+	$h     = sprintf( '<div class="bomt" data-heading="%s" data-index="%s">', esc_url( rest_url( 'bom-topics/v2/heading' ) ), esc_attr( wp_json_encode( $index ) ) );
 	if ( '' !== trim( $atts['title'] ) ) {
 		$h .= '<h2 class="bomt-title">' . esc_html( $atts['title'] ) . '</h2>';
 	}
@@ -50,7 +51,7 @@ function bomt_render_browser( $atts ) {
 		);
 	}
 	$h .= '</nav>';
-	$h .= '<div class="bomt-search" role="search"><input type="search" placeholder="Find a post by title" aria-label="Find a post by title"></div>';
+	$h .= '<div class="bomt-search" role="search"><input type="search" placeholder="Find a topic" aria-label="Find a topic"></div>';
 	$h .= '<div class="bomt-results" aria-live="polite" hidden></div>';
 
 	foreach ( $struct['tops'] as $i => $top ) {
@@ -61,13 +62,13 @@ function bomt_render_browser( $atts ) {
 		if ( '' !== $top['desc'] ) {
 			$h .= '<p class="bomt-desc">' . esc_html( $top['desc'] ) . '</p>';
 		}
-		foreach ( $top['groups'] as $grp ) {
+		foreach ( $top['groups'] as $gi => $grp ) {
 			if ( ! $grp['n'] ) {
 				continue;
 			}
 			$solo = 1 === count( $grp['heads'] ) && bomt_norm( $grp['heads'][0]['name'] ) === bomt_norm( $grp['name'] );
 			if ( $grp['own'] && ! $solo ) {
-				$h .= sprintf( '<h3>%s <span>%s</span></h3>', esc_html( $grp['name'] ), esc_html( bomt_posts_label( $grp['n'] ) ) );
+				$h .= sprintf( '<h3 id="bomt-g-%d-%d">%s <span>%s</span></h3>', (int) $i, (int) $gi, esc_html( $grp['name'] ), esc_html( bomt_posts_label( $grp['n'] ) ) );
 				if ( '' !== $grp['desc'] ) {
 					$h .= '<p class="bomt-desc">' . esc_html( $grp['desc'] ) . '</p>';
 				}
@@ -111,4 +112,46 @@ function bomt_render_row( $head, $max, $desc ) {
 		$chips,
 		'' !== $desc ? '<p class="bomt-desc">' . esc_html( $desc ) . '</p>' : ''
 	);
+}
+
+/**
+ * Every name a reader might look for, for the "Find a topic" box: top categories,
+ * groups, headings, and the category names inside each heading (opposites too).
+ * Each entry: n = name, p = where it sits, t = id of the element to go to,
+ * o = 1 to open that heading, c = category names inside it.
+ */
+function bomt_topic_index( $struct ) {
+	$out = array();
+	foreach ( $struct['tops'] as $i => $top ) {
+		if ( ! $top['n'] ) {
+			continue;
+		}
+		$out[] = array( 'n' => $top['name'], 'p' => '', 't' => 'bomt-top-' . $i, 'o' => 0, 'c' => array() );
+		foreach ( $top['groups'] as $gi => $grp ) {
+			if ( ! $grp['n'] ) {
+				continue;
+			}
+			$solo = 1 === count( $grp['heads'] ) && bomt_norm( $grp['heads'][0]['name'] ) === bomt_norm( $grp['name'] );
+			if ( $grp['own'] && ! $solo ) {
+				$out[] = array( 'n' => $grp['name'], 'p' => $top['name'], 't' => 'bomt-g-' . $i . '-' . $gi, 'o' => 0, 'c' => array() );
+			}
+			$path = $grp['own'] && ! $solo ? $top['name'] . ' › ' . $grp['name'] : $top['name'];
+			foreach ( $grp['heads'] as $head ) {
+				if ( ! $head['n'] ) {
+					continue;
+				}
+				$cats = array();
+				foreach ( array_merge( $head['cats'], $head['opp'] ) as $c ) {
+					if ( bomt_norm( $c['name'] ) !== bomt_norm( $head['name'] ) ) {
+						$cats[] = $c['name'];
+					}
+				}
+				foreach ( $head['subs'] as $sub ) {
+					$cats[] = $sub['name'];
+				}
+				$out[] = array( 'n' => $head['name'], 'p' => $path, 't' => 'bomt-h-' . $head['key'], 'o' => 1, 'c' => $cats );
+			}
+		}
+	}
+	return $out;
 }

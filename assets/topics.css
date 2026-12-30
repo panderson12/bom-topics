@@ -37,8 +37,10 @@
 .bomt-post a { text-decoration: none; }
 .bomt-post a:hover { text-decoration: underline; }
 .bomt-post small { display: block; color: var(--bomt-mute); }
-.bomt-where { display: block; font-size: .85em; color: var(--bomt-mute); }
-.bomt-go { all: unset; cursor: pointer; text-decoration: underline; color: inherit; }
+.bomt-found { list-style: none; margin: 0; padding: 0; }
+.bomt-found li { padding: .35em 0; border-top: 1px solid var(--bomt-line); margin: 0; }
+.bomt-found small { display: block; color: var(--bomt-mute); }
+.bomt-go { all: unset; cursor: pointer; text-decoration: underline; color: inherit; font-weight: 600; min-height: 1.5em; }
 .bomt-go:focus-visible { outline: 2px solid currentColor; }
 .bomt-wait { color: var(--bomt-mute); }
 @media (max-width: 600px) {

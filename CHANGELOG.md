@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-30)
+- The search box is now "Find a topic": as you type, it lists top categories, groups and headings whose names match, or that hold a matching category (opposites included). Choosing one scrolls to it and opens a heading. It runs in the page, with no server call.
+- Removed the post-title search and its REST route.
+
 ## 0.2.1 (2026-12-30)
 - Outline: the Nature of God group is now God, and its Being of God heading is now Nature of God. Names moves from Jesus Christ to a new heading, Divine nature and identity, with Divine Nature, in Plan of Salvation. Women leaves the outline until there is a people page.
 - Title search now finds every published post, including posts in no topic; those show without topic links.

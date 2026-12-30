@@ -1,10 +1,11 @@
-/* Topic Browser: opens a heading to its posts, and finds posts by title. */
+/* Topic Browser: opens a heading to its posts, and finds topics by name. */
 (function () {
 	'use strict';
 	var root = document.querySelector('.bomt');
 	if (!root) { return; }
 	var HEAD = root.getAttribute('data-heading');
-	var SEARCH = root.getAttribute('data-search');
+	var INDEX = [];
+	try { INDEX = JSON.parse(root.getAttribute('data-index') || '[]'); } catch (e) { INDEX = []; }
 	var results = root.querySelector('.bomt-results');
 	var input = root.querySelector('.bomt-search input');
 	var loaded = {};
@@ -76,42 +77,51 @@
 		if (btn && root.contains(btn)) { open(btn.parentNode); return; }
 		var go = e.target.closest('.bomt-go');
 		if (go) {
-			var row = document.getElementById('bomt-h-' + go.getAttribute('data-k'));
-			if (row) { open(row, true); row.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+			var target = document.getElementById(go.getAttribute('data-t'));
+			if (!target) { return; }
+			if (go.getAttribute('data-o') === '1') { open(target, true); }
+			target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		}
 	});
 
-	var timer, last = '';
-	function search() {
-		var q = input.value.trim();
-		if (q === last) { return; }
-		last = q;
-		if (q.length < 2) { results.hidden = true; results.textContent = ''; return; }
-		getJSON(url(SEARCH, 'q', q)).then(function (rows) {
-			if (input.value.trim() !== q) { return; }
-			results.textContent = '';
-			results.hidden = false;
-			results.appendChild(el('p', 'bomt-count', rows.length ? (rows.length >= 60 ? 'The first 60 posts' : rows.length + (rows.length === 1 ? ' post' : ' posts')) + ' with "' + q + '" in the title' : 'No post in these topics has "' + q + '" in its title.'));
-			var ol = el('ol');
-			rows.forEach(function (p) {
-				var li = postItem(p);
-				var w = el('span', 'bomt-where', 'In ');
-				(p.w || []).forEach(function (x, i) {
-					if (i) { w.appendChild(document.createTextNode(', ')); }
-					var b = el('button', 'bomt-go', x.n);
-					b.type = 'button';
-					b.setAttribute('data-k', x.k);
-					w.appendChild(b);
-				});
-				if ((p.w || []).length) { li.querySelector('.bomt-post').appendChild(w); }
-				ol.appendChild(li);
-			});
-			results.appendChild(ol);
-		}).catch(function () {
-			results.hidden = false;
-			results.textContent = '';
-			results.appendChild(el('p', 'bomt-count', 'Search is not available right now.'));
+	function norm(t) { return String(t || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").trim(); }
+	function find() {
+		var q = norm(input.value);
+		results.textContent = '';
+		if (q.length < 2) { results.hidden = true; return; }
+		var hits = [];
+		INDEX.forEach(function (x) {
+			var via = '';
+			if (norm(x.n).indexOf(q) < 0) {
+				for (var i = 0; i < (x.c || []).length; i++) {
+					if (norm(x.c[i]).indexOf(q) >= 0) { via = x.c[i]; break; }
+				}
+				if (!via) { return; }
+			}
+			hits.push({ x: x, via: via, rank: norm(x.n).indexOf(q) === 0 ? 0 : via ? 2 : 1 });
 		});
+		hits.sort(function (a, b) { return a.rank - b.rank; });
+		results.hidden = false;
+		if (!hits.length) {
+			results.appendChild(el('p', 'bomt-count', 'No topic matches "' + input.value.trim() + '".'));
+			return;
+		}
+		var ul = el('ul', 'bomt-found');
+		hits.slice(0, 25).forEach(function (h) {
+			var li = el('li');
+			var b = el('button', 'bomt-go', h.x.n);
+			b.type = 'button';
+			b.setAttribute('data-t', h.x.t);
+			b.setAttribute('data-o', h.x.o ? '1' : '0');
+			li.appendChild(b);
+			var note = [];
+			if (h.via) { note.push('includes ' + h.via); }
+			if (h.x.p) { note.push(h.x.p); }
+			if (note.length) { li.appendChild(el('small', null, note.join(' · '))); }
+			ul.appendChild(li);
+		});
+		results.appendChild(ul);
 	}
-	input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 250); });
+	var timer;
+	input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(find, 120); });
 })();

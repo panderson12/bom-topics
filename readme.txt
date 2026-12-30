@@ -1,5 +1,5 @@
 === Topic Browser ===
-Version: 0.2.1
+Version: 0.2.2
 
 A Topics page for the blog, built on its categories. Six top categories
 (Doctrine, Attributes of Christ, Personal worship, Church organization,
@@ -7,7 +7,8 @@ Family and relationships, Practical living) hold groups and topic headings.
 Each heading shows how many posts it holds; opening it lists its posts by
 category, newest first, with each post's one-sentence summary where there is
 one. In Attributes of Christ, opposites such as Pride sit apart under
-"Opposites". A search box finds posts by title.
+"Opposites". A "Find a topic" box finds any top category, group or heading by
+name, or by a category inside it (Pride leads to Humility), and opens it.
 
 == Install ==
 Use one route only, so there is only one copy of the plugin:

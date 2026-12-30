@@ -2,7 +2,7 @@
 /**
  * Reads which posts carry which categories, applies the outline, and serves the
  * Topics page: counts for the whole outline, one heading's posts when it is
- * opened, and title search. Results are cached until a post, a category or the
+ * opened. Results are cached until a post, a category or the
  * outline changes.
  */
 
@@ -107,7 +107,6 @@ function bomt_structure() {
 	};
 	$tops     = array();
 	$placed   = array();
-	$where    = array();
 	foreach ( $parsed['tops'] as $ti => $top ) {
 		$tset   = array();
 		$groups = array();
@@ -138,8 +137,7 @@ function bomt_structure() {
 				}
 				$key = $ti . '-' . $gi . '-' . $hi;
 				foreach ( array_keys( $hset ) as $pid ) {
-					$where[ $pid ][] = $key;
-					$gset[ $pid ]    = true;
+					$gset[ $pid ] = true;
 				}
 				$heads[] = array(
 					'key'  => $key,
@@ -165,7 +163,6 @@ function bomt_structure() {
 		'hash'    => $hash,
 		'tops'    => $tops,
 		'placed'  => count( $placed ),
-		'where'   => $where,
 		'used'    => array_keys( $used ),
 		'unknown' => array_keys( $unknown ),
 		'missing' => $missing,
@@ -240,44 +237,6 @@ function bomt_heading_sections( $head ) {
 	return $sections;
 }
 
-/** Published posts whose titles contain the words searched for, with the topic headings that hold them (none for a post in no topic). */
-function bomt_search( $q ) {
-	$q = trim( wp_strip_all_tags( (string) $q ) );
-	if ( strlen( $q ) < 2 ) {
-		return array();
-	}
-	$struct = bomt_structure();
-	$heads  = array();
-	foreach ( $struct['tops'] as $top ) {
-		foreach ( $top['groups'] as $grp ) {
-			foreach ( $grp['heads'] as $head ) {
-				$heads[ $head['key'] ] = $head['name'];
-			}
-		}
-	}
-	global $wpdb;
-	$like = '%' . $wpdb->esc_like( $q ) . '%';
-	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' AND post_title LIKE %s ORDER BY post_date DESC LIMIT 400", $like ) );
-	$out  = array();
-	foreach ( $ids as $id ) {
-		$id  = (int) $id;
-		$row = bomt_post_rows( array( $id ) );
-		if ( ! $row ) {
-			continue;
-		}
-		$row      = $row[0];
-		$row['w'] = array();
-		foreach ( ( isset( $struct['where'][ $id ] ) ? $struct['where'][ $id ] : array() ) as $key ) {
-			$row['w'][] = array( 'k' => $key, 'n' => $heads[ $key ] );
-		}
-		$out[] = $row;
-		if ( count( $out ) >= 60 ) {
-			break;
-		}
-	}
-	return $out;
-}
-
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'bom-topics/v2', '/heading', array(
 		'methods'             => 'GET',
@@ -289,14 +248,6 @@ add_action( 'rest_api_init', function () {
 				return new WP_Error( 'bomt_no_heading', 'That topic was not found. Reload the page.', array( 'status' => 404 ) );
 			}
 			return rest_ensure_response( array( 'name' => $head['name'], 'sections' => bomt_heading_sections( $head ) ) );
-		},
-	) );
-	register_rest_route( 'bom-topics/v2', '/search', array(
-		'methods'             => 'GET',
-		'permission_callback' => '__return_true',
-		'args'                => array( 'q' => array( 'type' => 'string', 'required' => true ) ),
-		'callback'            => function ( $req ) {
-			return rest_ensure_response( bomt_search( (string) $req['q'] ) );
 		},
 	) );
 } );
