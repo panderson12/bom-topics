@@ -1,0 +1,100 @@
+// Lines starting with // are notes and are ignored.
+// '# ' starts a top category; '## ' starts a group inside it.
+// Every other line is a heading: its name, a colon, then the category names it holds, separated by semicolons.
+// Categories after a | sign show under Opposites.
+// A line starting with > under a heading is a subtopic: its name, a colon, then post IDs or web addresses.
+// A top category with no ## groups lists its headings directly.
+// A line starting with = right under a top category, group, heading or subtopic is its description, shown to readers. Leave it out to show none.
+
+# Doctrine
+## Nature of God
+Being of God: God - Creator; God - Eternal; God - Foreknowledge; Godhead; Knowing God
+Attributes of God: God - Love; God - Omnipotence; God - Omniscience
+Jesus Christ: Jesus Christ; Names and Titles of Jesus Christ; Names
+The Holy Ghost: Holy Ghost; Gifts
+Divine actions: Miracles; Signs; Angels
+## Plan of Salvation
+Agency and opposition: Agency; Adversity; Trials; Satan; Devil; Temptations
+The Atonement of Jesus Christ: Atonement of Jesus Christ; Grace; Mercy; Justice; Crucifixion; Healing
+Premortal and mortal life: Premortal Life; Foreordination; Fall of Adam and Eve; Natural Man; Probation; Mortality; Death
+Eternal outcomes: Plan of Salvation; Spirit World; Resurrection; Translation; Final Judgment; Law of Restoration; Law of the Harvest; Exaltation; Sanctification; Perfection; Divine Nature; The Celestial Life
+## The Gospel of Jesus Christ
+Faith: Faith; Trust; Confidence
+Repentance: Repentance; Sin; Guilt; Forgiveness
+Baptism: Baptism
+Conversion: Conversion; Gospel
+Enduring to the end: Enduring to the End; Endurance; Steadiness
+## Covenants & Ordinances
+Covenants: Covenants; Consecration; Worthiness
+Ordinances: Ordinances; Sacrament; Patriarchal Blessings
+Temples: Temples; Sealing Power
+Commandments: Commandments; Obedience; Law of Moses; Tithing; Word of Wisdom; Chastity; Virtue; Purity; Cleanliness
+## Knowledge & Revelation
+Truth and light: Knowledge; Spiritual knowledge; Truth; Light; Wisdom; Conscience; Cynics
+Revelation: Revelation; Questions
+Testimony: Testimony
+Learning and remembering: Education; Learning; Remembering
+## The Last Days
+The scattering and gathering of Israel: Gathering of Israel; Israel; Gentiles; Restoration
+Zion: Zion; New Jerusalem; Babylon
+The Second Coming: Second Coming of Jesus Christ; Millennium
+
+# Attributes of Christ
+Humility: Humility; Meekness | Pride; Boasting
+Charity: Charity; Love | Selfishness
+Honesty: Honesty; Integrity; Sincerity | Hypocrisy; Guile
+Unity: Unity | Contention
+Gratitude: Gratitude | Complaining; Envy
+Hope: Hope
+Patience: Patience
+Diligence: Diligence | Idleness; Procrastination; Complacency
+Courage: Courage
+Joy: Joy; Peace
+Righteousness: Righteousness; Discipleship; Sacrifice; Good works; Goodness; Holiness; Godliness; Soberness | Overzealousness; Idolatry; Lust
+
+# Personal worship
+Prayer: Prayer
+Fasting: Fasting
+Scripture study: Scripture; The Book of Mormon
+Pondering and meditation: Pondering; Meditation
+Journals: Journals
+
+# Church organization
+## The Church
+The Church and its members: Church; Kingdom of God; Saint; Order
+Prophets and apostles: Prophets; Apostles; General Conference
+Priesthood and authority: Priesthood; Authority
+Callings and councils: Callings; Councils
+## Worship and holy days
+Music and reverence: Worship; Music; Singing; Reverence
+Holy days: Sabbath Day; Christmas; Easter; Passover
+## Sharing the Gospel & Service
+Sharing the gospel: Sharing the Gospel
+Teaching: Teaching
+Ministering and service: Ministering; Service; Poverty
+
+# Family and relationships
+Family: Family; Home
+Marriage: Marriage
+Parenting: Parenting; Children
+Family history: Family History
+Women: Women
+Relationships: Relationships; Friendship; Civility; Collaboration
+Communication: Communication; Listening
+
+# Practical living
+## Decision-Making & Conduct
+Choices and priorities: Decisions; Priorities; Goals; Desire; Motives; Perspective; Tradition
+Judging: Judging; Criticism
+Thoughts and words: Thoughts; Mindfulness; Words
+Self-mastery: Self-mastery; Peer Pressure; Confirmation Bias; Adaptability
+## Emotions
+Emotions: Emotions; Fear; Anger; Happiness; Sadness; Discouragement; Stress Management; Contentment; Wellness
+## Managing Resources
+Time: Time Management; Time; Simplicity; Boredom
+Money and work: Money; Wealth; Employment; Self-reliance; Preparation; Innovation
+## Leadership & Governance
+Leadership: Leadership; Stewardship; Accountability
+// Planned subtopic (Dec 30); remove the // to turn it on:
+// > Delegation: 15713, 16056, 715
+Government and freedom: Government; Freedom; Religious Freedom; Secret Combinations; America; United States

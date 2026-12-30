@@ -1,38 +1,31 @@
 === Topic Browser ===
-Version: 0.1.0
+Version: 0.2.0
 
-A Topics page for the blog. Doctrine groups follow the 28 lessons of the
-Religion 275 course (Teachings and Doctrine of the Book of Mormon, 2021
-manual), in unit order; practical groups sit below a line. Each group opens
-with its main insights (one-sentence summaries of chosen posts), each with
-the posts behind it in scripture order. Tap a post to see its summary and
-a link to it.
+A Topics page for the blog, built on its categories. Six top categories
+(Doctrine, Attributes of Christ, Personal worship, Church organization,
+Family and relationships, Practical living) hold groups and topic headings.
+Each heading shows how many posts it holds; opening it lists its posts by
+category, newest first, with each post's one-sentence summary where there is
+one. In Attributes of Christ, opposites such as Pride sit apart under
+"Opposites". A search box finds posts by title.
 
 == Install ==
 Use one route only, so there is only one copy of the plugin:
-- Zip: Plugins > Add New > Upload Plugin; choose bom-topics.zip; Activate.
 - GitHub Deployments: repository panderson12/bom-topics, branch main,
-  destination /wp-content/plugins/bom-topics (the files are at the top of
-  the repository). Then activate Topic Browser under Plugins.
-If Plugins ever lists Topic Browser twice, deactivate and delete one.
+  destination /wp-content/plugins/bom-topics. Then make sure Topic Browser is
+  active under Plugins.
+- Or zip the files and use Plugins > Add New > Upload Plugin.
 
-== Setup ==
-1. Tools > Topic groups setup: click "Set up topic groups". It makes the
-   groups and puts each post in its groups. It is safe to run again: it adds
-   what is missing and keeps your changes. Tick "Replace" only to reset
-   lesson numbers, units, order and main insights from the plugin's file.
-2. Make a page (for example "Topics") and add a Shortcode block:
-     [topic_browser]
-   Optional: title="..." changes the heading over the lessons;
-   per_card="6" sets how many posts each card shows before "Show more".
-   Leave the page out of the menu until it is ready.
-
-== Day to day ==
-- Post editor: the "Topic groups" box lets you put a post in one or more
-  groups. A new post shows under "More posts" in its group until you add it
-  under an insight.
-- Posts > Topic groups: edit a group's name, lesson number, unit, order and
-  main insights (one post per line, by ID or web address; the post's
-  one-sentence summary is the insight).
-- Summaries and scripture references come from the Passage viewer fields on
-  each post (One-sentence summary, Main passages, Scripture references).
+== Use ==
+- The page that already has [topic_browser] shows the new browser; nothing to
+  change there. Optional: title="..." puts a heading over it.
+- Tools > Topic browser: edit the outline. It is plain text; the notes at its
+  top explain each kind of line. You can add a short description under any top
+  category, group, heading or subtopic with a line starting with "=".
+  Headings can hold subtopics (a line starting with ">", then post IDs or web
+  addresses), which can include posts from other categories.
+- The same screen lists category names it can't find, categories left out of
+  the outline, headings with more than 100 posts, and what is left over from
+  version 0.1.0.
+- Counts come from your categories and update when you publish or
+  recategorize a post.
