@@ -1,10 +1,11 @@
 === Topic Browser ===
-Version: 0.3.1
+Version: 0.3.2
 
 A Topics page for the blog, built on its categories, in three views:
 - The Topics page: six boxes, one for each top category (Doctrine, Attributes
   of Christ, Personal worship, Church organization, Family and relationships,
-  Practical living).
+  Practical living), each listing its groups or topics with their counts.
+  Each top category has a color of its own, carried to its pages.
 - A category, at its own address such as /topics/doctrine/: its groups as
   boxes in columns, each holding a box for each topic with its post count.
   Categories without groups show their topics as boxes, with the categories

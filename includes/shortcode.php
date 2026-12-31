@@ -39,13 +39,13 @@ function bomt_render_browser( $atts ) {
 	$path = array();
 	if ( 'top' === $req['view'] ) {
 		$top  = $struct['tops'][ $req['ti'] ];
-		$view = bomt_view_top( $top );
+		$view = bomt_view_top( $top, $req['ti'] );
 		$path = array( array( get_the_title( bomt_page_id() ) ?: 'Topics', bomt_view_url() ), array( $top['name'], '' ) );
 	} elseif ( 'topic' === $req['view'] ) {
 		$top  = $struct['tops'][ $req['ti'] ];
 		$grp  = $top['groups'][ $req['gi'] ];
 		$head = $grp['heads'][ $req['hi'] ];
-		$view = bomt_view_topic( $top, $grp, $head );
+		$view = bomt_view_topic( $top, $grp, $head, $req['ti'] );
 		$path = array( array( get_the_title( bomt_page_id() ) ?: 'Topics', bomt_view_url() ), array( $top['name'], bomt_view_url( $top['slug'] ) ) );
 		if ( ! $top['flat'] && ! bomt_is_solo( $grp ) ) {
 			$path[] = array( $grp['name'], bomt_view_url( $top['slug'] ) . '#' . bomt_group_anchor( $grp ) );
@@ -85,16 +85,14 @@ function bomt_desc( $text ) {
 }
 
 function bomt_view_home( $struct, $title ) {
-	$tops = array();
-	foreach ( $struct['tops'] as $top ) {
-		if ( $top['n'] ) {
-			$tops[] = $top;
-		}
-	}
 	$h  = '' !== trim( $title ) ? '<h2 class="bomt-h" tabindex="-1">' . esc_html( $title ) . '</h2>' : '';
 	$h .= '<div class="bomt-boxes">';
-	foreach ( $tops as $top ) {
-		$names = array();
+	foreach ( $struct['tops'] as $ti => $top ) {
+		if ( ! $top['n'] ) {
+			continue;
+		}
+		/* Each box lists its groups, or its topics where it has no groups, with counts. */
+		$items = array();
 		foreach ( $top['groups'] as $grp ) {
 			if ( ! $grp['n'] ) {
 				continue;
@@ -102,23 +100,39 @@ function bomt_view_home( $struct, $title ) {
 			if ( $top['flat'] ) {
 				foreach ( $grp['heads'] as $head ) {
 					if ( $head['n'] ) {
-						$names[] = $head['name'];
+						$items[] = array( $head['name'], $head['n'], bomt_view_url( $top['slug'], $head['slug'] ) );
 					}
 				}
+			} elseif ( bomt_is_solo( $grp ) ) {
+				$items[] = array( $grp['name'], $grp['n'], bomt_view_url( $top['slug'], $grp['heads'][0]['slug'] ) );
 			} else {
-				$names[] = $grp['name'];
+				$items[] = array( $grp['name'], $grp['n'], bomt_view_url( $top['slug'] ) . '#' . bomt_group_anchor( $grp ) );
 			}
 		}
-		$shown = implode( ', ', array_slice( $names, 0, 3 ) ) . ( count( $names ) > 3 ? ', and more' : '' );
-		$h    .= sprintf(
-			'<a class="bomt-box" href="%s"><strong>%s</strong><span class="bomt-n">%s</span><span class="bomt-in">%s</span></a>',
+		$h .= sprintf(
+			'<div class="bomt-box" style="--bomt-c:%s"><a class="bomt-box-head" href="%s"><strong>%s</strong><span class="bomt-n">%s</span></a><ul class="bomt-glist">',
+			esc_attr( bomt_color( $ti ) ),
 			esc_url( bomt_view_url( $top['slug'] ) ),
 			esc_html( $top['name'] ),
-			esc_html( bomt_posts_label( $top['n'] ) ),
-			esc_html( $shown )
+			esc_html( bomt_posts_label( $top['n'] ) )
 		);
+		foreach ( $items as $it ) {
+			$h .= sprintf( '<li><a href="%s">%s</a><span class="bomt-n">%s</span></li>', esc_url( $it[2] ), esc_html( $it[0] ), esc_html( number_format_i18n( $it[1] ) ) );
+		}
+		$h .= '</ul></div>';
 	}
 	return $h . '</div>';
+}
+
+/** One quiet color per top category, in outline order, dark enough for a thin line on light or dark pages. */
+function bomt_color( $ti ) {
+	$colors = array( '#3d6a9e', '#b07a2a', '#4f8a5b', '#7d5a96', '#b5584a', '#2f8a8a', '#8a6d3b', '#5a6f8a' );
+	return $colors[ (int) $ti % count( $colors ) ];
+}
+
+/** The thin colored line above a category's or topic's heading. */
+function bomt_band() {
+	return '<div class="bomt-band" aria-hidden="true"></div>';
 }
 
 /** The small line in a topic's box: its other categories, then its opposites. */
@@ -150,8 +164,9 @@ function bomt_cell( $top, $head ) {
 	);
 }
 
-function bomt_view_top( $top ) {
-	$h  = '<h2 class="bomt-h" tabindex="-1">' . esc_html( $top['name'] ) . '</h2>';
+function bomt_view_top( $top, $ti ) {
+	$h  = '<div class="bomt-colored" style="--bomt-c:' . esc_attr( bomt_color( $ti ) ) . '">' . bomt_band();
+	$h .= '<h2 class="bomt-h" tabindex="-1">' . esc_html( $top['name'] ) . '</h2>';
 	$h .= '<p class="bomt-sub">' . esc_html( bomt_posts_label( $top['n'] ) ) . '</p>' . bomt_desc( $top['desc'] );
 	$h .= '<div class="' . ( $top['flat'] ? 'bomt-flat' : 'bomt-cols' ) . '">';
 	foreach ( $top['groups'] as $grp ) {
@@ -179,7 +194,7 @@ function bomt_view_top( $top ) {
 		}
 		$h .= '</div></section>';
 	}
-	return $h . '</div>';
+	return $h . '</div></div>';
 }
 
 /** One post in a topic's list. */
@@ -218,7 +233,7 @@ function bomt_section( $top, $head, $sec, $named, $wide, $all ) {
 	return $h . '</section>';
 }
 
-function bomt_view_topic( $top, $grp, $head ) {
+function bomt_view_topic( $top, $grp, $head, $ti ) {
 	$all      = '' !== (string) get_query_var( 'bomt_all' );
 	$sections = bomt_topic_sections( $head );
 	$main     = array();
@@ -234,7 +249,8 @@ function bomt_view_topic( $top, $grp, $head ) {
 	foreach ( $sections as $sec ) {
 		$parts += 'sub' === $sec['kind'] ? 0 : 1;
 	}
-	$h     = '<h2 class="bomt-h" tabindex="-1">' . esc_html( $head['name'] ) . '</h2>';
+	$h     = '<div class="bomt-colored" style="--bomt-c:' . esc_attr( bomt_color( $ti ) ) . '">' . bomt_band();
+	$h    .= '<h2 class="bomt-h" tabindex="-1">' . esc_html( $head['name'] ) . '</h2>';
 	$h    .= '<p class="bomt-sub">' . esc_html( bomt_posts_label( $head['n'] ) ) . ( $parts > 1 ? esc_html( ' in ' . $parts . ' categories' ) : '' ) . '</p>';
 	$h    .= bomt_desc( $head['desc'] );
 	$single = 1 === count( $main );
@@ -263,7 +279,7 @@ function bomt_view_topic( $top, $grp, $head ) {
 		$h .= '<p><span>More in ' . esc_html( $where ) . ':</span> ' . implode( ' ', $links ) . '</p>';
 	}
 	$h .= sprintf( '<p><a href="%s">All of %s</a> <a href="%s">All topics</a></p>', esc_url( bomt_view_url( $top['slug'] ) ), esc_html( $top['name'] ), esc_url( bomt_view_url() ) );
-	return $h . '</nav>';
+	return $h . '</nav></div>';
 }
 
 /**

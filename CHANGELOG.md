@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 (2026-12-31)
+- Each top category's box now lists all its groups (or its topics, where it has no groups) with their post counts, each a link: a group opens its category at that group, a topic opens its own page. The category's name and count at the top of the box open the category.
+- Each top category has a quiet color of its own: a thin band across the top of its box, carried to its category and topic pages as a short band above the heading, the top edge of each group or topic box, and the lines under each list of posts.
+
 ## 0.3.1 (2026-12-31)
 - The page title lines up with the topics below it: on the Topics page only, a small script in the page's head moves the theme's title area in to the content's edge (measured in the browser, so it holds at any width), and keeps the theme's notch under the title.
 - Less space around the title, the same as the passage viewer: 26 px above and 20 px below the title (16 and 14 on a phone), and 24 px of gray above the card (12 on a phone). More room between the title area and "Find a topic".
