@@ -98,3 +98,13 @@
 	.bomt-cols { columns: 1; }
 	.bomt-find { flex-basis: 100%; width: 100%; }
 }
+
+/* [topic_list]: the top categories as rows, for the home page */
+.bomt-tlist { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.bomt-tlist li { margin: 0; padding: 0; }
+.bomt-tlist a, .bomt-tlist .bomt-trow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 1px solid rgba(128, 128, 128, .35); border-left: 5px solid var(--bomt-c, currentColor); padding: 20px 18px; line-height: 1.25; color: inherit; text-decoration: none; }
+.bomt-tlist a:hover { background: rgba(128, 128, 128, .08); }
+.bomt-tlist a:hover b { text-decoration: underline; }
+.bomt-tlist b { font-weight: 600; font-size: 1.12em; }
+.bomt-tlist .bomt-n { font-size: .85em; }
+@media (max-width: 600px) { .bomt-tlist { gap: 9px; } .bomt-tlist a, .bomt-tlist .bomt-trow { padding: 15px 14px; } .bomt-tlist b { font-size: 1.05em; } }

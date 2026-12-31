@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 (2026-12-31)
+- New shortcode [topic_list] for the home page: the six top categories as rows, each with its color down the left edge, its name and post count, and a link to its page under the Topics page. It never makes its page the Topics page.
+- The Topics page can no longer be the site's front page or posts page, even if [topic_browser] is put there by mistake, so topic addresses always stay under the Topic Browser page. The plugin now looks for the Topics page again only when a page with [topic_browser] is saved or the front page setting changes, not on every page save.
+
 ## 0.3.2 (2026-12-31)
 - Each top category's box now lists all its groups (or its topics, where it has no groups) with their post counts, each a link: a group opens its category at that group, a topic opens its own page. The category's name and count at the top of the box open the category.
 - Each top category has a quiet color of its own: a thin band across the top of its box, carried to its category and topic pages as a short band above the heading, the top edge of each group or topic box, and the lines under each list of posts.

@@ -330,3 +330,28 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'bomt-fit', BOMT_URL . 'assets/fit.js', array(), BOMT_VERSION, false );
 	}
 } );
+
+/**
+ * [topic_list]: the top categories only, one row each with its color, name and
+ * post count, each a link to its page under the Topics page. For the home page
+ * or a sidebar; it never makes its page the Topics page.
+ */
+function bomt_render_list() {
+	wp_enqueue_style( 'bomt', BOMT_URL . 'assets/topics.css', array(), BOMT_VERSION );
+	$struct = bomt_structure();
+	$link   = (bool) bomt_page_id();
+	$h      = '<ul class="bomt-tlist">';
+	foreach ( $struct['tops'] as $ti => $top ) {
+		if ( ! $top['n'] ) {
+			continue;
+		}
+		$inner = sprintf( '<b>%s</b><span class="bomt-n">%s</span>', esc_html( $top['name'] ), esc_html( bomt_posts_label( $top['n'] ) ) );
+		$h    .= sprintf(
+			'<li style="--bomt-c:%s">%s</li>',
+			esc_attr( bomt_color( $ti ) ),
+			$link ? sprintf( '<a href="%s">%s</a>', esc_url( bomt_view_url( $top['slug'] ) ), $inner ) : '<span class="bomt-trow">' . $inner . '</span>'
+		);
+	}
+	return $h . '</ul>';
+}
+add_shortcode( 'topic_list', 'bomt_render_list' );

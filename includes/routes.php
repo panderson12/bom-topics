@@ -11,27 +11,52 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** The ID of the published page that holds [topic_browser], or 0. */
+/**
+ * The ID of the published page that holds [topic_browser], or 0. The site's
+ * front page and posts page never count, so putting the browser on the home
+ * page can't move every topic address there; [topic_list] is the shortcode
+ * for the home page.
+ */
 function bomt_page_id() {
 	static $found = null;
 	if ( null !== $found ) {
 		return $found;
 	}
-	$id   = (int) get_option( 'bomt_page_id', 0 );
-	$page = $id ? get_post( $id ) : null;
-	if ( ! $page || 'page' !== $page->post_type || 'publish' !== $page->post_status || ! has_shortcode( $page->post_content, 'topic_browser' ) ) {
+	$ok = function ( $page ) {
+		return $page && 'page' === $page->post_type && 'publish' === $page->post_status
+			&& has_shortcode( $page->post_content, 'topic_browser' )
+			&& (int) $page->ID !== (int) get_option( 'page_on_front' )
+			&& (int) $page->ID !== (int) get_option( 'page_for_posts' );
+	};
+	$id = (int) get_option( 'bomt_page_id', 0 );
+	if ( ! $ok( $id ? get_post( $id ) : null ) ) {
 		global $wpdb;
-		$id = (int) $wpdb->get_var(
-			"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE '%[topic\\_browser%' ORDER BY ID ASC LIMIT 1"
+		$id  = 0;
+		$ids = $wpdb->get_col(
+			"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE '%[topic\\_browser%' ORDER BY ID ASC LIMIT 20"
 		);
+		foreach ( (array) $ids as $cand ) {
+			if ( $ok( get_post( (int) $cand ) ) ) {
+				$id = (int) $cand;
+				break;
+			}
+		}
 		update_option( 'bomt_page_id', $id, true );
 	}
 	$found = $id;
 	return $found;
 }
 
-/** Forget the page when any page is saved, so a moved or new shortcode is found again. */
-add_action( 'save_post_page', function () {
+/** Look for the page again when the Topics page itself, or a page with [topic_browser], is saved, or the front page changes. */
+add_action( 'save_post_page', function ( $post_id, $post ) {
+	if ( (int) $post_id === (int) get_option( 'bomt_page_id', 0 ) || ( $post && has_shortcode( $post->post_content, 'topic_browser' ) ) ) {
+		delete_option( 'bomt_page_id' );
+	}
+}, 10, 2 );
+add_action( 'update_option_page_on_front', function () {
+	delete_option( 'bomt_page_id' );
+} );
+add_action( 'update_option_page_for_posts', function () {
 	delete_option( 'bomt_page_id' );
 } );
 

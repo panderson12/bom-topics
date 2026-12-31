@@ -1,5 +1,5 @@
 === Topic Browser ===
-Version: 0.3.2
+Version: 0.3.3
 
 A Topics page for the blog, built on its categories, in three views:
 - The Topics page: six boxes, one for each top category (Doctrine, Attributes
@@ -30,6 +30,10 @@ Use one route only, so there is only one copy of the plugin:
 - Or zip the files and use Plugins > Add New > Upload Plugin.
 
 == Use ==
+- [topic_list] shows only the top categories as rows (color, name, post
+  count), each linking to its page; it is for the home page or a sidebar.
+  Don't put [topic_browser] on the home page: the Topics page is the one page
+  that holds [topic_browser], and the front page is never used for it.
 - The page that already has [topic_browser] shows the new browser; nothing to
   change there. Optional: title="..." puts a heading over it.
 - Tools > Topic browser: edit the outline. It is plain text; the notes at its
