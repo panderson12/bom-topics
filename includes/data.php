@@ -1,8 +1,8 @@
 <?php
 /**
- * Reads which posts carry which categories, applies the outline, and serves the
- * Topics page: counts for the whole outline, one heading's posts when it is
- * opened. Results are cached until a post, a category or the
+ * Reads which posts carry which categories and applies the outline: counts for
+ * every level, each topic's posts, and the address part (slug) of each top
+ * category and topic. Results are cached until a post, a category or the
  * outline changes.
  */
 
@@ -30,7 +30,7 @@ function bomt_category_map() {
 	}
 	global $wpdb;
 	$rows  = $wpdb->get_results(
-		"SELECT tr.object_id AS p, tt.term_id AS t
+		"SELECT tr.object_id AS p, tt.term_id AS t, po.post_date AS d
 		 FROM {$wpdb->term_relationships} tr
 		 INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
 		 INNER JOIN {$wpdb->posts} po ON po.ID = tr.object_id
@@ -38,8 +38,10 @@ function bomt_category_map() {
 		ARRAY_A
 	);
 	$posts = array();
+	$dates = array();
 	foreach ( (array) $rows as $r ) {
 		$posts[ (int) $r['t'] ][] = (int) $r['p'];
+		$dates[ (int) $r['p'] ]   = $r['d'];
 	}
 	$terms = array();
 	$all   = get_terms( array( 'taxonomy' => 'category', 'hide_empty' => false ) );
@@ -53,7 +55,7 @@ function bomt_category_map() {
 			);
 		}
 	}
-	$map = array( 'terms' => $terms, 'posts' => $posts );
+	$map = array( 'terms' => $terms, 'posts' => $posts, 'dates' => $dates );
 	set_transient( 'bomt_catmap', $map, DAY_IN_SECONDS );
 	return $map;
 }
@@ -72,7 +74,7 @@ function bomt_entry_to_post( $entry ) {
  */
 function bomt_structure() {
 	$text   = bomt_outline_text();
-	$hash   = md5( $text );
+	$hash   = md5( BOMT_VERSION . "\n" . $text );
 	$cached = get_transient( 'bomt_struct' );
 	if ( is_array( $cached ) && isset( $cached['hash'] ) && $cached['hash'] === $hash ) {
 		return $cached;
@@ -84,6 +86,7 @@ function bomt_structure() {
 		$byname[ bomt_norm( $t['slug'] ) ] = isset( $byname[ bomt_norm( $t['slug'] ) ] ) ? $byname[ bomt_norm( $t['slug'] ) ] : $id;
 	}
 	$parsed  = bomt_parse_outline( $text );
+	$slugs   = bomt_slugs( $parsed );
 	$unknown = array();
 	$used    = array();
 	$missing = array();
@@ -141,6 +144,7 @@ function bomt_structure() {
 				}
 				$heads[] = array(
 					'key'  => $key,
+					'slug' => $slugs['heads'][ $ti ][ $gi ][ $hi ],
 					'name' => $head['name'],
 					'cats' => $cats,
 					'opp'  => $opp,
@@ -157,7 +161,7 @@ function bomt_structure() {
 		foreach ( array_keys( $tset ) as $pid ) {
 			$placed[ $pid ] = true;
 		}
-		$tops[] = array( 'name' => $top['name'], 'desc' => $top['desc'], 'groups' => $groups, 'n' => count( $tset ) );
+		$tops[] = array( 'name' => $top['name'], 'slug' => $slugs['tops'][ $ti ], 'desc' => $top['desc'], 'groups' => $groups, 'n' => count( $tset ), 'flat' => 1 === count( $groups ) && empty( $groups[0]['own'] ) );
 	}
 	$struct = array(
 		'hash'    => $hash,
@@ -167,23 +171,97 @@ function bomt_structure() {
 		'unknown' => array_keys( $unknown ),
 		'missing' => $missing,
 		'errors'  => $parsed['errors'],
+		'clashes' => $slugs['clashes'],
 	);
 	set_transient( 'bomt_struct', $struct, DAY_IN_SECONDS );
 	return $struct;
 }
 
-/** The heading with this key ("top-group-heading"), or null. */
-function bomt_find_heading( $struct, $key ) {
-	if ( ! preg_match( '/^(\d+)-(\d+)-(\d+)$/', (string) $key, $m ) ) {
-		return null;
+/**
+ * Address parts for the outline: each top category and each topic gets a slug
+ * made from its name, so reordering the outline never changes an address. Two
+ * topics with the same name in one top category both take their group's name
+ * in front ("god-names", "plan-of-salvation-names"). Returns the slugs and any
+ * names that still clash.
+ */
+function bomt_slugs( $parsed ) {
+	$out     = array( 'tops' => array(), 'heads' => array(), 'clashes' => array() );
+	$seen    = array();
+	foreach ( $parsed['tops'] as $ti => $top ) {
+		$slug = sanitize_title( $top['name'] );
+		if ( '' === $slug ) {
+			$slug = 'topics-' . ( $ti + 1 );
+		}
+		if ( isset( $seen[ $slug ] ) ) {
+			$out['clashes'][] = $top['name'];
+			$slug .= '-' . ( $ti + 1 );
+		}
+		$seen[ $slug ]       = true;
+		$out['tops'][ $ti ] = $slug;
+		$count = array();
+		foreach ( $top['groups'] as $grp ) {
+			foreach ( $grp['heads'] as $head ) {
+				$s = sanitize_title( $head['name'] );
+				$count[ $s ] = isset( $count[ $s ] ) ? $count[ $s ] + 1 : 1;
+			}
+		}
+		$taken = array();
+		foreach ( $top['groups'] as $gi => $grp ) {
+			foreach ( $grp['heads'] as $hi => $head ) {
+				$s = sanitize_title( $head['name'] );
+				if ( '' === $s ) {
+					$s = 'topic';
+				}
+				if ( $count[ sanitize_title( $head['name'] ) ] > 1 ) {
+					$s = sanitize_title( $grp['name'] . ' ' . $head['name'] );
+				}
+				if ( isset( $taken[ $s ] ) ) {
+					$out['clashes'][] = $top['name'] . ' › ' . $head['name'];
+					$s .= '-' . ( $gi + 1 ) . '-' . ( $hi + 1 );
+				}
+				$taken[ $s ] = true;
+				$out['heads'][ $ti ][ $gi ][ $hi ] = $s;
+			}
+		}
 	}
-	$t = (int) $m[1];
-	$g = (int) $m[2];
-	$h = (int) $m[3];
-	return isset( $struct['tops'][ $t ]['groups'][ $g ]['heads'][ $h ] ) ? $struct['tops'][ $t ]['groups'][ $g ]['heads'][ $h ] : null;
+	return $out;
 }
 
-/** Title, address, date and one-sentence summary for each post, newest first. */
+/** [ top index, top ] for a top category slug, or null. */
+function bomt_find_top( $struct, $slug ) {
+	foreach ( $struct['tops'] as $i => $top ) {
+		if ( $top['slug'] === $slug && $top['n'] ) {
+			return array( $i, $top );
+		}
+	}
+	return null;
+}
+
+/** [ group index, heading index, heading ] for a topic slug within a top category, or null. */
+function bomt_find_topic( $top, $slug ) {
+	foreach ( $top['groups'] as $gi => $grp ) {
+		foreach ( $grp['heads'] as $hi => $head ) {
+			if ( $head['slug'] === $slug && $head['n'] ) {
+				return array( $gi, $hi, $head );
+			}
+		}
+	}
+	return null;
+}
+
+/** Post IDs, newest first, by the dates kept with the category map. */
+function bomt_newest_first( $ids ) {
+	$dates = bomt_category_map()['dates'];
+	$ids   = array_values( array_unique( array_map( 'intval', $ids ) ) );
+	usort( $ids, function ( $a, $b ) use ( $dates ) {
+		$da = isset( $dates[ $a ] ) ? $dates[ $a ] : '';
+		$db = isset( $dates[ $b ] ) ? $dates[ $b ] : '';
+		return $da === $db ? $b - $a : strcmp( $db, $da );
+	} );
+	return $ids;
+}
+
+/** Title, address, date and one-sentence summary for each post, in the order given. */
 function bomt_post_rows( $ids ) {
 	$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
 	if ( ! $ids ) {
@@ -203,23 +281,25 @@ function bomt_post_rows( $ids ) {
 			's' => (string) get_post_meta( $id, '_bpv_summary', true ),
 		);
 	}
-	usort( $rows, function ( $a, $b ) {
-		return strcmp( $b['d'], $a['d'] );
-	} );
 	return $rows;
 }
 
-/** One heading's posts in sections: subtopics first, then each category; opposites marked. */
-function bomt_heading_sections( $head ) {
+/**
+ * One topic's posts in sections: subtopics first, then each category, then the
+ * opposites. Each section: name, kind (sub, cat or opp), desc, and its post IDs
+ * newest first. Posts placed in a subtopic leave the category lists.
+ */
+function bomt_topic_sections( $head ) {
 	$taken    = array();
 	$sections = array();
 	foreach ( $head['subs'] as $sub ) {
 		foreach ( $sub['ids'] as $pid ) {
 			$taken[ $pid ] = true;
 		}
-		$sections[] = array( 'name' => $sub['name'], 'kind' => 'sub', 'desc' => $sub['desc'], 'posts' => bomt_post_rows( $sub['ids'] ) );
+		if ( $sub['ids'] ) {
+			$sections[] = array( 'name' => $sub['name'], 'kind' => 'sub', 'desc' => $sub['desc'], 'ids' => bomt_newest_first( $sub['ids'] ) );
+		}
 	}
-	$single = 1 === count( $head['cats'] ) + count( $head['opp'] ) && ! $head['subs'];
 	foreach ( array( 'cats' => 'cat', 'opp' => 'opp' ) as $field => $kind ) {
 		foreach ( $head[ $field ] as $cat ) {
 			$ids = array();
@@ -228,26 +308,10 @@ function bomt_heading_sections( $head ) {
 					$ids[] = $pid;
 				}
 			}
-			if ( ! $ids ) {
-				continue;
+			if ( $ids ) {
+				$sections[] = array( 'name' => $cat['name'], 'kind' => $kind, 'desc' => '', 'ids' => bomt_newest_first( $ids ) );
 			}
-			$sections[] = array( 'name' => $single ? '' : $cat['name'], 'kind' => $kind, 'posts' => bomt_post_rows( $ids ) );
 		}
 	}
 	return $sections;
 }
-
-add_action( 'rest_api_init', function () {
-	register_rest_route( 'bom-topics/v2', '/heading', array(
-		'methods'             => 'GET',
-		'permission_callback' => '__return_true',
-		'args'                => array( 'k' => array( 'type' => 'string', 'required' => true ) ),
-		'callback'            => function ( $req ) {
-			$head = bomt_find_heading( bomt_structure(), (string) $req['k'] );
-			if ( ! $head ) {
-				return new WP_Error( 'bomt_no_heading', 'That topic was not found. Reload the page.', array( 'status' => 404 ) );
-			}
-			return rest_ensure_response( array( 'name' => $head['name'], 'sections' => bomt_heading_sections( $head ) ) );
-		},
-	) );
-} );

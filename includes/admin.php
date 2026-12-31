@@ -35,6 +35,7 @@ function bomt_admin_page() {
 	$saved  = '' !== trim( (string) get_option( 'bomt_outline', '' ) );
 
 	echo '<p>Put <code>[topic_browser]</code> on a page to show the topics. Counts come from your categories, so new posts appear by themselves.</p>';
+	bomt_admin_addresses( $struct );
 
 	echo '<h2>Outline</h2>';
 	echo '<p>' . ( $saved ? 'You are using your own saved outline.' : 'You are using the outline that came with the plugin.' ) . ' The notes at the top of the outline explain each kind of line.</p>';
@@ -92,6 +93,10 @@ function bomt_admin_page() {
 		printf( '<p><strong>Categories not in the outline</strong>, so their posts show only if another category places them: %s</p>', esc_html( implode( '; ', $left ) ) );
 	}
 
+	if ( $struct['clashes'] ) {
+		printf( '<p><strong>Names that share an address</strong> (each got a number added; renaming one keeps the addresses tidy): %s</p>', esc_html( implode( '; ', $struct['clashes'] ) ) );
+	}
+
 	global $wpdb;
 	$old_terms = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'topic_group'" );
 	$old_links = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tt.taxonomy = 'topic_group'" );
@@ -102,4 +107,55 @@ function bomt_admin_page() {
 		echo '<p>Nothing from version 0.1.0 is saved on the site.</p>';
 	}
 	echo '</div>';
+}
+
+/** Where the Topics page is, its addresses, and anything that could get in their way. */
+function bomt_admin_addresses( $struct ) {
+	echo '<h2>Addresses</h2>';
+	$id = bomt_page_id();
+	if ( ! $id ) {
+		echo '<p><strong>No published page holds <code>[topic_browser]</code> yet</strong>, so the categories and topics have no addresses.</p>';
+		return;
+	}
+	$first = null;
+	foreach ( $struct['tops'] as $top ) {
+		if ( $top['n'] ) {
+			$first = $top;
+			break;
+		}
+	}
+	printf( '<p>The Topics page is <a href="%1$s">%2$s</a>.', esc_url( get_permalink( $id ) ), esc_html( get_the_title( $id ) ) );
+	if ( $first && bomt_pretty() ) {
+		$topic = '';
+		foreach ( $first['groups'] as $grp ) {
+			foreach ( $grp['heads'] as $head ) {
+				if ( $head['n'] && '' === $topic ) {
+					$topic = $head['slug'];
+				}
+			}
+		}
+		$cat_url = bomt_view_url( $first['slug'] );
+		$top_url = bomt_view_url( $first['slug'], $topic );
+		printf( ' Each category and topic has its own address under it, such as <a href="%1$s">%2$s</a> and <a href="%3$s">%4$s</a>.', esc_url( $cat_url ), esc_html( $cat_url ), esc_url( $top_url ), esc_html( $top_url ) );
+	}
+	echo '</p>';
+	if ( ! bomt_pretty() ) {
+		echo '<p>Your site uses plain addresses (Settings &gt; Permalinks), so categories and topics use addresses with <code>?bomt_cat=</code> instead.</p>';
+		return;
+	}
+	echo '<p>If one of those links shows "Page not found", go to Settings &gt; Permalinks and click Save Changes once, without changing anything.</p>';
+	$kids  = get_pages( array( 'parent' => $id, 'hierarchical' => false, 'post_status' => array( 'publish', 'draft', 'private' ) ) );
+	$slugs = array();
+	foreach ( $struct['tops'] as $top ) {
+		$slugs[ $top['slug'] ] = $top['name'];
+	}
+	$hit = array();
+	foreach ( (array) $kids as $kid ) {
+		if ( isset( $slugs[ $kid->post_name ] ) ) {
+			$hit[] = get_the_title( $kid ) . ' (' . $kid->post_name . ')';
+		}
+	}
+	if ( $hit ) {
+		printf( '<p><strong style="color:#b32d2e">Pages under the Topics page with the same address as a category:</strong> %s. The category takes that address; change the page\'s slug to reach the page again.</p>', esc_html( implode( '; ', $hit ) ) );
+	}
 }

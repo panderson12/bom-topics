@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-31)
+- The Topics page becomes three views, as in the "boxes within boxes" preview Paul picked: the six top categories as boxes; a category with its groups as boxes in columns holding a box for each topic; and a topic alone on the page with its posts by category in columns, Opposites set apart, and links to the other topics in its group.
+- Each category and topic has its own address under the Topics page (/topics/doctrine/faith/), written out by the server with its own title and canonical address, and listed in Jetpack's sitemap and in WordPress's own sitemap. Unknown addresses get a proper "Page not found". With plain permalinks, the views use ?bomt_cat= and ?bomt_topic= instead.
+- The rewrite rules rebuild by themselves after a deploy, a rename or move of the Topics page, or an outline change that adds or renames a top category. Old addresses from before a rename lead to the new ones.
+- Topics over 100 posts show the newest 30 of each long list, with "Show all" (a link that also works without scripts).
+- Find a topic is on every view and goes straight to the topic. With scripts on, views change without a page reload, and Back works.
+- Descriptions stay hidden until written in the outline; a written one becomes the view's search description. Subtopics are unchanged and still off.
+- Removed the 0.2 expandable list, the bars and the heading REST route.
+
 ## 0.2.2 (2026-12-30)
 - The search box is now "Find a topic": as you type, it lists top categories, groups and headings whose names match, or that hold a matching category (opposites included). Choosing one scrolls to it and opens a heading. It runs in the page, with no server call.
 - Removed the post-title search and its REST route.

@@ -1,14 +1,25 @@
 === Topic Browser ===
-Version: 0.2.2
+Version: 0.3.0
 
-A Topics page for the blog, built on its categories. Six top categories
-(Doctrine, Attributes of Christ, Personal worship, Church organization,
-Family and relationships, Practical living) hold groups and topic headings.
-Each heading shows how many posts it holds; opening it lists its posts by
-category, newest first, with each post's one-sentence summary where there is
-one. In Attributes of Christ, opposites such as Pride sit apart under
-"Opposites". A "Find a topic" box finds any top category, group or heading by
-name, or by a category inside it (Pride leads to Humility), and opens it.
+A Topics page for the blog, built on its categories, in three views:
+- The Topics page: six boxes, one for each top category (Doctrine, Attributes
+  of Christ, Personal worship, Church organization, Family and relationships,
+  Practical living).
+- A category, at its own address such as /topics/doctrine/: its groups as
+  boxes in columns, each holding a box for each topic with its post count.
+  Categories without groups show their topics as boxes, with the categories
+  inside each and, in Attributes of Christ, its Opposites in small type.
+- A topic, at its own address such as /topics/doctrine/faith/: only that
+  topic, with its posts by category in columns, newest first, each with its
+  one-sentence summary where there is one; Opposites set apart. Topics over
+  100 posts show the newest 30 of each long list, with "Show all".
+A "Find a topic" box on every view finds a top category, group or topic by
+name, or by a category inside it (Pride leads to Humility), and goes there.
+
+Every view is a real page: it works without scripts, has its own title and
+canonical address, and is listed in the sitemap (Jetpack's sitemap on
+WordPress.com, or WordPress's own wp-sitemap.xml). With scripts on, moving
+between views happens without reloading the page.
 
 == Install ==
 Use one route only, so there is only one copy of the plugin:
@@ -30,3 +41,11 @@ Use one route only, so there is only one copy of the plugin:
   version 0.1.0.
 - Counts come from your categories and update when you publish or
   recategorize a post.
+- Addresses come from the names in the outline, so reordering the outline
+  doesn't change them; renaming a category or topic does. They sit under
+  whichever published page holds [topic_browser]. If that page is renamed or
+  moved, the addresses follow it, and the old ones lead to the new ones.
+- Tools > Topic browser shows the addresses and warns if a page under the
+  Topics page has the same slug as a category (the category takes it). If a
+  category or topic address ever shows "Page not found", go to Settings >
+  Permalinks and click Save Changes once.
