@@ -55,7 +55,13 @@ function bomt_render_browser( $atts ) {
 		$view = bomt_view_home( $struct, $atts['title'] );
 	}
 
-	$h  = sprintf( '<div class="bomt" data-index="%s">', esc_attr( wp_json_encode( bomt_topic_index( $struct ) ) ) );
+	$own = is_page() && (int) get_queried_object_id() === bomt_page_id();
+	$h   = sprintf(
+		'<div class="bomt" data-index="%s"%s>',
+		esc_attr( wp_json_encode( bomt_topic_index( $struct ) ) ),
+		$own ? ' data-page-title="' . esc_attr( wp_strip_all_tags( get_the_title( bomt_page_id() ) ) ) . '"' : ''
+	);
+
 	$h .= '<div class="bomt-bar">';
 	$h .= '<nav class="bomt-path" aria-label="Where you are"' . ( $path ? '' : ' hidden' ) . '>';
 	foreach ( $path as $i => $p ) {
@@ -67,7 +73,7 @@ function bomt_render_browser( $atts ) {
 	$h .= '</nav>';
 	$h .= '<div class="bomt-find" role="search"><input type="search" placeholder="Find a topic" aria-label="Find a topic" autocomplete="off"><ul class="bomt-found" hidden></ul></div>';
 	$h .= '</div>';
-	$h .= '<div class="bomt-view">' . $view . '</div>';
+	$h .= '<div class="bomt-view" tabindex="-1">' . $view . '</div>';
 	$h .= '</div>';
 	return $h;
 }
@@ -86,7 +92,6 @@ function bomt_view_home( $struct, $title ) {
 		}
 	}
 	$h  = '' !== trim( $title ) ? '<h2 class="bomt-h" tabindex="-1">' . esc_html( $title ) . '</h2>' : '';
-	$h .= sprintf( '<p class="bomt-sub"%s>%d categories. Choose one to see its topics.</p>', '' === trim( $title ) ? ' tabindex="-1"' : '', count( $tops ) );
 	$h .= '<div class="bomt-boxes">';
 	foreach ( $tops as $top ) {
 		$names = array();
@@ -301,3 +306,11 @@ function bomt_topic_index( $struct ) {
 	}
 	return $out;
 }
+
+/** On the Topics page only, the script that fits the theme's title area loads in the head, so it acts before the page shows. */
+add_action( 'wp_enqueue_scripts', function () {
+	$id = bomt_page_id();
+	if ( $id && is_page( $id ) ) {
+		wp_enqueue_script( 'bomt-fit', BOMT_URL . 'assets/fit.js', array(), BOMT_VERSION, false );
+	}
+} );

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-31)
+- The page title lines up with the topics below it: on the Topics page only, a small script in the page's head moves the theme's title area in to the content's edge (measured in the browser, so it holds at any width), and keeps the theme's notch under the title.
+- Less space around the title, the same as the passage viewer: 26 px above and 20 px below the title (16 and 14 on a phone), and 24 px of gray above the card (12 on a phone). More room between the title area and "Find a topic".
+- Removed the line "6 categories. Choose one to see its topics."
+
 ## 0.3.0 (2026-12-31)
 - The Topics page becomes three views, as in the "boxes within boxes" preview Paul picked: the six top categories as boxes; a category with its groups as boxes in columns holding a box for each topic; and a topic alone on the page with its posts by category in columns, Opposites set apart, and links to the other topics in its group.
 - Each category and topic has its own address under the Topics page (/topics/doctrine/faith/), written out by the server with its own title and canonical address, and listed in Jetpack's sitemap and in WordPress's own sitemap. Unknown addresses get a proper "Page not found". With plain permalinks, the views use ?bomt_cat= and ?bomt_topic= instead.

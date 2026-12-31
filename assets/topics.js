@@ -86,7 +86,7 @@
 		var top = root.getBoundingClientRect().top;
 		if (top < 0 || top > window.innerHeight * 0.6) { root.scrollIntoView({ block: 'start' }); }
 		if (focusHeading) {
-			var h = root.querySelector('.bomt-view .bomt-h, .bomt-view .bomt-sub');
+			var h = root.querySelector('.bomt-view .bomt-h') || root.querySelector('.bomt-view');
 			if (h) { h.focus({ preventScroll: true }); }
 		}
 	}

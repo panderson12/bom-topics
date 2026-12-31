@@ -1,5 +1,5 @@
 === Topic Browser ===
-Version: 0.3.0
+Version: 0.3.1
 
 A Topics page for the blog, built on its categories, in three views:
 - The Topics page: six boxes, one for each top category (Doctrine, Attributes

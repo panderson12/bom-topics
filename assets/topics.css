@@ -5,6 +5,8 @@
 }
 .bomt *, .bomt *::before, .bomt *::after { box-sizing: border-box; }
 .bomt a, .bomt .bomt-view a, .bomt .bomt-bar a { color: inherit; }
+.bomt.bomt-topped { margin-top: 18px; }
+.bomt-view:focus { outline: none; }
 .bomt-loading .bomt-view { opacity: .5; transition: opacity .15s .1s; }
 
 /* Path line and Find a topic */
