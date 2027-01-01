@@ -261,6 +261,21 @@ function bomt_newest_first( $ids ) {
 	return $ids;
 }
 
+/**
+ * A post's one-sentence summary: the post's own One-sentence summary field first; where that is
+ * empty, the one in the Passage viewer box. The passage viewer plugin picks them the same way.
+ */
+function bomt_summary( $id ) {
+	foreach ( array( 'one_sentence_summary', '_bpv_summary' ) as $key ) {
+		$value = get_post_meta( $id, $key, true );
+		$value = is_string( $value ) ? trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $value ) ) ) : '';
+		if ( '' !== $value ) {
+			return $value;
+		}
+	}
+	return '';
+}
+
 /** Title, address, date and one-sentence summary for each post, in the order given. */
 function bomt_post_rows( $ids ) {
 	$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
@@ -278,7 +293,7 @@ function bomt_post_rows( $ids ) {
 			't' => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
 			'u' => get_permalink( $p ),
 			'd' => get_the_date( 'Y-m-d', $p ),
-			's' => (string) get_post_meta( $id, '_bpv_summary', true ),
+			's' => bomt_summary( $id ),
 		);
 	}
 	return $rows;

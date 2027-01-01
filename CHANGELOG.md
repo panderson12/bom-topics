@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4 (2027-01-01)
+- Topic pages show the one-sentence summary written in the post's own One-sentence summary field. Until now they read only the passage viewer's box, which was last filled from the summaries sheet; that one still shows where the post's own field is empty.
+
 ## 0.3.3 (2026-12-31)
 - New shortcode [topic_list] for the home page: the six top categories as rows, each with its color down the left edge, its name and post count, and a link to its page under the Topics page. It never makes its page the Topics page.
 - The Topics page can no longer be the site's front page or posts page, even if [topic_browser] is put there by mistake, so topic addresses always stay under the Topic Browser page. The plugin now looks for the Topics page again only when a page with [topic_browser] is saved or the front page setting changes, not on every page save.
